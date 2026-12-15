@@ -10,11 +10,13 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(cfg *config) error
+	callback    func(*config) error
 }
 
 type config struct {
 	cliCommands map[string]cliCommand
+	previousURL string
+	nextURL     string
 }
 
 func getCommands() map[string]cliCommand {
@@ -29,6 +31,16 @@ func getCommands() map[string]cliCommand {
 		name:        "help",
 		description: "Displays a help message",
 		callback:    commandHelp,
+	}
+	commands["map"] = cliCommand{
+		name:        "map",
+		description: "display 20 location areas of the Pokemon World at a time",
+		callback:    commandMap,
+	}
+	commands["mapb"] = cliCommand{
+		name:        "mapb",
+		description: "display 20 previous shown location areas of the Pokemon World",
+		callback:    commandMapb,
 	}
 
 	return commands
@@ -48,7 +60,7 @@ func startRepl(cfg *config) {
 		input    := scanner.Text()
 		commands := cleanInput(input)
 		if len(commands) == 0 {
-			fmt.Println("no comand was entered")
+			fmt.Println("no command was entered")
 			continue
 		}
 
