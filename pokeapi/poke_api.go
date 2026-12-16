@@ -89,3 +89,43 @@ func GetPokemonsInArea(area string) (PokemonsInArea, error) {
 
 	return pokemonsInArea, nil
 }
+
+func GetPokemonInfoFromCache(pokemon_name string) (Pokemon, bool) {
+	data, exists := cache.Get(pokemon_name)
+	if !exists {
+		return Pokemon{}, false
+	}
+
+	var pokemon Pokemon
+	if err := json.Unmarshal(data, &pokemon); err != nil {
+		return Pokemon{}, false
+	}
+
+	return pokemon, true
+}
+
+func GetPokemonInfo(pokemon_name string) (Pokemon, error) {
+	if pokemon, exists := GetPokemonInfoFromCache(pokemon_name); exists {
+		return pokemon, nil
+	}
+	
+	url := fmt.Sprintf("https://pokeapi.co/api/v2/pokemon/%s", pokemon_name)
+	res, err := http.Get(url)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	defer res.Body.Close()
+
+	data, err := io.ReadAll(res.Body)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	cache.Add(pokemon_name, data)
+
+	var pokemon Pokemon
+	if err := json.Unmarshal(data, &pokemon); err != nil {
+		return Pokemon{}, err
+	}
+
+	return pokemon, nil
+}

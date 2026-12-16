@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/AcharaChisomSolomon/pokedexCli-bootdotdev-go/pokeapi"
 )
 
 type cliCommand struct {
@@ -18,6 +20,7 @@ type config struct {
 	previousURL string
 	nextURL     string
 	commands    []string
+	pokedex     map[string]pokeapi.Pokemon
 }
 
 func getCommands() map[string]cliCommand {
@@ -47,6 +50,11 @@ func getCommands() map[string]cliCommand {
 		name:        "explore",
 		description: "show all pokemons in the given area. Usage: explore <area-name>",
 		callback:    commandExplore,
+	}
+	commands["catch"] = cliCommand{
+		name:        "catch",
+		description: "attempts to capture a pokemon and adds it to your pokedex. Usage: catch <pokemon-name>",
+		callback:    commandCatch,
 	}
 
 	return commands
