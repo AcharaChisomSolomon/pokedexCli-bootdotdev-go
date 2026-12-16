@@ -3,6 +3,7 @@ package pokeapi
 import (
 	"encoding/json"
 	"fmt"
+	// "fmt"
 	"io"
 	"net/http"
 
@@ -26,9 +27,6 @@ func getLocationAreasFromCache(url string) (LocationAreas, bool) {
 
 func GetLocationAreas(url string) (LocationAreas, error)  {
 	if locationAreas, success := getLocationAreasFromCache(url); success {
-		fmt.Println("=========================")
-		fmt.Println("Read from the Cache")
-		fmt.Println("=========================")
 		return locationAreas, nil
 	}
 
@@ -49,9 +47,45 @@ func GetLocationAreas(url string) (LocationAreas, error)  {
 		return LocationAreas{}, err
 	}
 
-	fmt.Println("=========================")
-	fmt.Println("Read from the WEB")
-	fmt.Println("=========================")
-
 	return locationAreas, nil
+}
+
+func GetPokemonsInAreaFromCache(area string) (PokemonsInArea, bool) {
+	data, exists := cache.Get(area)
+	if !exists {
+		return PokemonsInArea{}, false
+	}
+	
+	var pokemonsInArea PokemonsInArea
+	if err := json.Unmarshal(data, &pokemonsInArea); err != nil {
+		return PokemonsInArea{}, false
+	}
+
+	return pokemonsInArea, true
+}
+
+func GetPokemonsInArea(area string) (PokemonsInArea, error) {
+	if pokemonsInArea, exists := GetPokemonsInAreaFromCache(area); exists {
+		return  pokemonsInArea, nil
+	}
+	
+	url := fmt.Sprintf("https://pokeapi.co/api/v2/location-area/%s/", area)
+	res, err := http.Get(url)
+	if err != nil {
+		return  PokemonsInArea{}, nil
+	}
+	defer res.Body.Close()
+
+	data, err := io.ReadAll(res.Body)
+	if err != nil {
+		return PokemonsInArea{}, nil
+	}
+	cache.Add(url, data)
+
+	var pokemonsInArea PokemonsInArea
+	if err := json.Unmarshal(data, &pokemonsInArea); err != nil {
+		return PokemonsInArea{}, err
+	}
+
+	return pokemonsInArea, nil
 }

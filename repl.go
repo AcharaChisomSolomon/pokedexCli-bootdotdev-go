@@ -17,6 +17,7 @@ type config struct {
 	cliCommands map[string]cliCommand
 	previousURL string
 	nextURL     string
+	commands    []string
 }
 
 func getCommands() map[string]cliCommand {
@@ -42,6 +43,11 @@ func getCommands() map[string]cliCommand {
 		description: "display 20 previous shown location areas of the Pokemon World",
 		callback:    commandMapb,
 	}
+	commands["explore"] = cliCommand{
+		name:        "explore",
+		description: "show all pokemons in the given area. Usage: explore <area-name>",
+		callback:    commandExplore,
+	}
 
 	return commands
 }
@@ -64,6 +70,7 @@ func startRepl(cfg *config) {
 			continue
 		}
 
+		cfg.commands = commands
 		if command, exists := cfg.cliCommands[commands[0]]; exists {
 			if err := command.callback(cfg); err != nil {
 				fmt.Println(err)
